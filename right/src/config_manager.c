@@ -226,6 +226,7 @@ const config_t DefaultCfg = (config_t){
         .SecondaryRoles_AdvancedStrategyTriggeringEvent = SecondaryRoleTriggeringEvent_Release,
         .SecondaryRoles_AdvancedStrategyTriggerByMouse = false,
         .SecondaryRoles_AdvancedStrategyMinimumHoldTime = 0,
+        .SecondaryRoles_AdvancedStrategyRequirePriorIdle = 0,
         .SecondaryRoles_AdvancedStrategyDoubletapToPrimary = true,
         .SecondaryRoles_AdvancedStrategyTimeoutAction = SecondaryRoleState_Secondary,
         .SecondaryRoles_AdvancedStrategyTimeoutType = SecondaryRoleTimeoutType_Active,

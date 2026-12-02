@@ -292,6 +292,15 @@ static void finishResolution(secondary_role_state_t res)
     PostponerExtended_UnblockMouse();
 }
 
+// require-prior-idle: a native secondary-role key pressed mid typing streak is its primary action, at once
+static bool typingStreakForcesPrimary(secondary_role_strategy_t strategy, bool isMacroResolution)
+{
+    return Cfg.SecondaryRoles_AdvancedStrategyRequirePriorIdle != 0
+        && strategy == SecondaryRoleStrategy_Advanced
+        && !isMacroResolution
+        && KeyHistory_IsTypingStreak(resolutionKey, Cfg.SecondaryRoles_AdvancedStrategyRequirePriorIdle);
+}
+
 void SecondaryRoles_ActivateSecondaryImmediately() {
     if (currentlyResolving && !activateSecondaryImmediately) {
         if (RecordKeyTiming) {
@@ -317,6 +326,11 @@ secondary_role_state_t SecondaryRoles_ResolveState(key_state_t* keyState, second
 
     if (!currentlyResolving && keyState->secondaryState == SecondaryRoleState_DontKnowYet) {
         startResolution(keyState, strategy, isMacroResolution, actionFromSameHalf);
+        if (typingStreakForcesPrimary(strategy, isMacroResolution)) {
+            KEY_TIMING(KeyTiming_RecordComment(resolutionKey, SecondaryRoleState_Primary, __LINE__));
+            finishResolution(SecondaryRoleState_Primary);
+            return SecondaryRoleState_Primary;
+        }
         secondary_role_state_t res = resolveCurrentKey(strategy);
         if (res != SecondaryRoleState_DontKnowYet) {
             finishResolution(res);
