@@ -18,6 +18,10 @@ typedef struct {
 
 static previous_key_event_type_t lastPress;
 
+// The press before lastPress, for require-prior-idle (typing streak detection).
+static const key_state_t *previousPressKey;
+static uint32_t previousPressTime;
+
 void KeyHistory_RecordPress(const key_state_t *keyState)
 {
     const bool isMultitap = 
@@ -26,6 +30,9 @@ void KeyHistory_RecordPress(const key_state_t *keyState)
         && CurrentPostponedTime < lastPress.timestamp + Cfg.DoubletapTimeout;
     const bool isDoubletap = isMultitap &&
         (lastPress.doubletapState == DoubletapState_First || lastPress.doubletapState == DoubletapState_Multitap);
+
+    previousPressKey = lastPress.keyState;
+    previousPressTime = lastPress.timestamp;
 
     lastPress = (previous_key_event_type_t){
         .keyState = keyState,
@@ -52,4 +59,17 @@ bool KeyHistory_WasLastDoubletap()
 bool KeyHistory_WasLastMultitap()
 {
     return lastPress.doubletapState >= DoubletapState_Multitap;
+}
+
+// True if keyState's current press came less than idleMs after the press before it,
+// and that earlier key isn't being held as a secondary role (a modifier chord).
+bool KeyHistory_IsTypingStreak(const key_state_t *keyState, uint16_t idleMs)
+{
+    const bool isLastPress = lastPress.keyState == keyState
+        && lastPress.keyActivationId == keyState->activationId;
+
+    return isLastPress
+        && previousPressKey != NULL
+        && previousPressKey->secondaryState != SecondaryRoleState_Secondary
+        && lastPress.timestamp - previousPressTime < idleMs;
 }

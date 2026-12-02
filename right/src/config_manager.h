@@ -42,6 +42,7 @@
         secondary_role_state_t SecondaryRoles_AdvancedStrategyTimeoutAction;
         secondary_role_timeout_type_t SecondaryRoles_AdvancedStrategyTimeoutType;
         uint8_t SecondaryRoles_AdvancedStrategyMinimumHoldTime;
+        uint16_t SecondaryRoles_AdvancedStrategyRequirePriorIdle;
 
         // mouse keys
         mouse_kinetic_state_t MouseMoveState;

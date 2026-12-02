@@ -356,6 +356,10 @@ static macro_variable_t secondaryRoleAdvanced(parser_context_t* ctx, set_command
     else if (ConsumeToken(ctx, "acceptTriggersFromSameHalf")) {
         ASSIGN_BOOL(Cfg.SecondaryRoles_AdvancedStrategyAcceptTriggersFromSameHalf);
     }
+    else if (ConsumeToken(ctx, "requirePriorIdle")) {
+        DEFINE_INT_LIMITS(0, 65535);
+        ASSIGN_INT(Cfg.SecondaryRoles_AdvancedStrategyRequirePriorIdle);
+    }
     else {
         Macros_ReportErrorTok(ctx, "Parameter not recognized:");
     }
